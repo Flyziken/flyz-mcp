@@ -8,3 +8,16 @@ test('call tool',async()=>{const r=await worker.fetch(req('tools/call',{name:'ti
 test('origin rejection',async()=>assert.equal((await worker.fetch(req('tools/list',{},1,{origin:'https://evil.invalid'}))).status,403));
 test('oversized request',async()=>assert.equal((await worker.fetch(req('tools/list',{a:'a'.repeat(70000)}))).status,413));
 test('get unsupported',async()=>assert.equal((await worker.fetch(new Request('https://mcp.flyz.dev/mcp'))).status,405));
+test('health, MCP and registry identify the same release',async()=>{
+ const health=await worker.fetch(new Request('https://mcp.flyz.dev/health'));
+ assert.equal(health.status,200);
+ assert.deepEqual(await health.json(),{status:'ok',version:'0.1.1'});
+ const init=await worker.fetch(req('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'test',version:'1'}}));
+ assert.equal((await init.json()).result.serverInfo.version,'0.1.1');
+ const {readFile}=await import('node:fs/promises');
+ for(const name of ['package.json','server.json','package-lock.json']){
+   const doc=JSON.parse(await readFile(new URL('../'+name,import.meta.url),'utf8'));
+   assert.equal(doc.version,'0.1.1',name);
+   if(name==='package-lock.json')assert.equal(doc.packages[''].version,'0.1.1');
+ }
+});

@@ -36,7 +36,7 @@ async function visit(request,url,env){
 
 export default {async fetch(request,env){
   const url=new URL(request.url);
-  if(url.pathname==="/health"&&request.method==="GET")return Response.json({status:"ok",version:"0.1.0"});
+  if(url.pathname==="/health"&&request.method==="GET")return Response.json({status:"ok",version:"0.1.1"});
   if(url.pathname.startsWith("/go/"))return visit(request,url,env);
   if(url.pathname!=="/mcp")return new Response("Not found",{status:404});
   if(request.headers.has("Origin"))return new Response("Browser origins not supported",{status:403});
