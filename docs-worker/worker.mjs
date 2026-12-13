@@ -7,7 +7,6 @@ export default {
    'Cache-Control':'no-store',
    'Content-Security-Policy':csp,
    'X-Content-Type-Options':'nosniff',
-   'X-Robots-Tag':'noindex, follow',
    'Referrer-Policy':'no-referrer',
    'Permissions-Policy':'camera=(), microphone=(), geolocation=()',
   };
