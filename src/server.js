@@ -35,7 +35,7 @@ const outputs={
  validate_youtube_chapters:{count,status:z.enum(["valid","invalid","incomplete"]),lastDurationChecked:z.boolean(),issues:z.array(text),note:text}
 };
 export function makeServer(usage){
- const server=new McpServer({name:"flyz-mcp",version:"0.1.1"},{maxToolInputElements:32,instructions:"Free deterministic developer and creator tools. Do not send real diagnostics, HAR files, secrets or personal data. FixtureKit demos use fixed synthetic samples only."});
+ const server=new McpServer({name:"flyz-mcp",version:"0.1.2"},{maxToolInputElements:32,instructions:"Free deterministic developer and creator tools. Do not send real diagnostics, HAR files, secrets or personal data. FixtureKit demos use fixed synthetic samples only."});
  function tool(name,description,inputSchema,fn){
    const handler=safe(fn);
    server.registerTool(name,{

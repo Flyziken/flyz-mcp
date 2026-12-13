@@ -56,3 +56,18 @@ test('redirect metrics count only explicit visits',async()=>{
  assert.equal(r.headers.get('Cache-Control'),'no-store');
  assert.deepEqual(points,[{blobs:['product','strollshot','redirect'],doubles:[1]}]);
 });
+test('MCP and redirects use separate anonymous quota keys',async()=>{
+ const observed=[];
+ const env={RATE_LIMITER:{limit:async input=>{observed.push(input);return {success:true}}}};
+ const rpc=await worker.fetch(post(),env);
+ assert.equal(rpc.status,200);
+ for(const id of ['fixturekit','strollshot']){
+   const redirect=await worker.fetch(new Request('https://mcp.flyz.dev/go/'+id),env);
+   assert.equal(redirect.status,302);
+ }
+ assert.deepEqual(observed.map(x=>Object.keys(x)),[['key'],['key'],['key']]);
+ const [api,redirect,otherRedirect]=observed.map(x=>x.key);
+ assert.equal(api,'flyz-mcp-public-v1');
+ assert.equal(redirect,otherRedirect);
+ assert.notEqual(api,redirect);
+});
