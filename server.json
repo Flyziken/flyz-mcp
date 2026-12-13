@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "dev.flyz/flyz-mcp",
+  "title": "Flyz MCP",
+  "description": "Convert timecode and chapter lists, and explore synthetic IoT test cases without device access.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/Flyziken/flyz-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://flyz.dev/mcp/",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.flyz.dev/mcp"
+    }
+  ]
+}

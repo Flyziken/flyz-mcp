@@ -2,7 +2,7 @@
 
 Turn a drop-frame label into an exact frame number, check a chapter list before publishing, or generate a fictional thermostat outage to replay offline. No account or API key required. No connection to a real device or editing project.
 
-**Development preview.** The intended address is `https://mcp.flyz.dev/mcp`. This snapshot establishes local behavior, not live availability or a registry listing.
+**Public Streamable HTTP endpoint:** `https://mcp.flyz.dev/mcp` · [Setup and offline playground](https://flyz.dev/mcp/). Verified with the official TypeScript SDK 1.32.2 and Python SDK 1.29.0 using MCP 2025-11-25. Registry listings are not yet published.
 
 ## Try it locally
 
@@ -52,9 +52,9 @@ Both chapter tools take one `MM:SS Title` or `HH:MM:SS Title` per line. Limit: 2
 
 - Calling a hosted tool sends the supplied arguments to that host. **Use public or fictional text only.** Never send secrets, personal data, diagnostics, actual HAR files or unreleased titles. Keep sensitive work local. There are no user-provided fetch URLs, filesystem tools or remote shell operations.
 - This code does not log payloads or set cookies. Worker observability is disabled in the included configuration. Network providers and your client can still process request metadata under their own policies.
-- With the included optional Analytics Engine binding, each executed handler records its registered tool name, success/error and a count. No arguments, IP, referrer, user ID or search string are added. The optional `GET /go/<product-id>` links count a redirect to a fixed public product homepage, **not** a unique user, installation or conversion. Catalog lookups do not count as visits. Use the direct product URLs to skip the redirect.
+- The production deployment does not currently have the optional Analytics Engine binding. Where the optional binding is enabled, each executed handler records its registered tool name, success/error and a count. No arguments, IP, referrer, user ID or search string are added. The optional `GET /go/<product-id>` links count a redirect to a fixed public product homepage, **not** a unique user, installation or conversion. Catalog lookups do not count as visits. Use the direct product URLs to skip the redirect.
 - For a self-hosted instance without these counters, omit `analytics_engine_datasets` in the Worker configuration. Only following a redirect link triggers a product visit event.
-- Requests are capped at 64 KiB. An approximate, shared per-Cloudflare-location quota of 300 eligible requests per minute covers MCP and redirects. This is not per-person or globally exact. A full bucket returns HTTP 429 with Retry-After; unavailable quota binding returns 503. Verify the namespace is unused before deploying. No custom domain is assigned in this snapshot.
+- Requests are capped at 64 KiB. An approximate, shared per-Cloudflare-location quota of 300 eligible requests per minute covers MCP and redirects. This is not per-person or globally exact. A full bucket returns HTTP 429 with Retry-After; unavailable quota binding returns 503. For your own deployment, verify that the namespace is unused before assigning it.
 
 ## Reproduce local checks
 
@@ -84,6 +84,10 @@ python scripts/verify_replay.py ../fixturekit
 ```
 
 Expected: four observations over 31 virtual seconds with no differences. The public Worker never runs Python or reads a checkout.
+
+## Distribution
+
+[Registry metadata and release checklist](docs/registry.md).
 
 ## License
 
