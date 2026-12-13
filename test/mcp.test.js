@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import implementation from '../src/worker.js';
+const worker={fetch:req=>implementation.fetch(req,{RATE_LIMITER:{limit:async()=>({success:true})}})};
+const req=(method,params,id=1,headers={})=>new Request('https://mcp.flyz.dev/mcp',{method:'POST',headers:{'content-type':'application/json',accept:'application/json, text/event-stream','mcp-protocol-version':'2025-11-25',...headers},body:JSON.stringify({jsonrpc:'2.0',id,method,params})});
+test('initialize and list',async()=>{const r=await worker.fetch(req('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'test',version:'1'}}));assert.equal(r.status,200);assert.equal((await r.json()).result.serverInfo.name,'flyz-mcp');const l=await worker.fetch(req('tools/list',{}));assert.equal((await l.json()).result.tools.length,7)});
+test('call tool',async()=>{const r=await worker.fetch(req('tools/call',{name:'timecode_to_frames',arguments:{timecode:'00:00:01:00',rate:'25'}}));const j=await r.json();assert.equal(JSON.parse(j.result.content[0].text).frames,25)});
+test('origin rejection',async()=>assert.equal((await worker.fetch(req('tools/list',{},1,{origin:'https://evil.invalid'}))).status,403));
+test('oversized request',async()=>assert.equal((await worker.fetch(req('tools/list',{a:'a'.repeat(70000)}))).status,413));
+test('get unsupported',async()=>assert.equal((await worker.fetch(new Request('https://mcp.flyz.dev/mcp'))).status,405));
