@@ -54,7 +54,7 @@ Both chapter tools take one `MM:SS Title` or `HH:MM:SS Title` per line. Limit: 2
 - This code does not log payloads or set cookies. Worker observability is disabled in the included configuration. Network providers and your client can still process request metadata under their own policies.
 - Production has the optional Analytics Engine binding configured. Where the binding is enabled, each executed handler records its registered tool name, success/error and a count. No arguments, IP, referrer, user ID or search string are added. The optional `GET /go/<product-id>` links count a redirect to a fixed public product homepage, **not** a unique user, installation or conversion. Catalog lookups do not count as visits. Use the direct product URLs to skip the redirect.
 - For a self-hosted instance without these counters, omit `analytics_engine_datasets` in the Worker configuration. Only following a redirect link triggers a product visit event.
-- Requests are capped at 64 KiB. An approximate, shared per-Cloudflare-location quota of 300 eligible requests per minute covers MCP and redirects. This is not per-person or globally exact. A full bucket returns HTTP 429 with Retry-After; unavailable quota binding returns 503. For your own deployment, verify that the namespace is unused before assigning it.
+- Requests are capped at 64 KiB. MCP and product redirects use separate, approximate quotas of 300 eligible requests per minute each per Cloudflare location. Callers still share the quota for each category; there is no per-person identifier or exact global limit. A full bucket returns HTTP 429 with Retry-After; unavailable quota binding returns 503. For your own deployment, verify that the namespace is unused before assigning it.
 
 ## Reproduce local checks
 

@@ -3,7 +3,7 @@
   "name": "dev.flyz/flyz-mcp",
   "title": "Flyz MCP",
   "description": "Convert timecode and chapter lists, and explore synthetic IoT test cases without device access.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "repository": {
     "url": "https://github.com/Flyziken/flyz-mcp",
     "source": "github"

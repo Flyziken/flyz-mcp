@@ -11,10 +11,12 @@ const destinations=new Map(projects.map(({id,url})=>{
   return ["/go/"+id,{id,url}];
 }));
 
-// Approximate per-location budget. Do not partition by caller identity.
-async function quota(env){
+// Separate per-location budgets for MCP and redirects. Never key by caller identity.
+const MCP_QUOTA_KEY="flyz-mcp-public-v1";
+const REDIRECT_QUOTA_KEY="flyz-redirect-public-v1";
+async function quota(env,key){
   try{
-    const limit=await env.RATE_LIMITER.limit({key:"flyz-mcp-public-v1"});
+    const limit=await env.RATE_LIMITER.limit({key});
     if(!limit.success)return new Response("Busy",{status:429,headers:{"Retry-After":"60"}});
   }catch{return new Response("Service unavailable",{status:503});}
 }
@@ -24,7 +26,7 @@ async function visit(request,url,env){
   if(url.search)return new Response("No query parameters",{status:400});
   const target=destinations.get(url.pathname);
   if(!target)return new Response("Not found",{status:404});
-  const limit=await quota(env);
+  const limit=await quota(env,REDIRECT_QUOTA_KEY);
   if(limit)return limit;
   try{
     env.USAGE?.writeDataPoint({blobs:["product",target.id,"redirect"],doubles:[1]});
@@ -36,14 +38,14 @@ async function visit(request,url,env){
 
 export default {async fetch(request,env){
   const url=new URL(request.url);
-  if(url.pathname==="/health"&&request.method==="GET")return Response.json({status:"ok",version:"0.1.1"});
+  if(url.pathname==="/health"&&request.method==="GET")return Response.json({status:"ok",version:"0.1.2"});
   if(url.pathname.startsWith("/go/"))return visit(request,url,env);
   if(url.pathname!=="/mcp")return new Response("Not found",{status:404});
   if(request.headers.has("Origin"))return new Response("Browser origins not supported",{status:403});
   if(request.method!=="POST")return new Response(null,{status:405,headers:{Allow:"POST"}});
   if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type")||""))return new Response("JSON required",{status:415});
   if(Number(request.headers.get("content-length")||0)>MAX)return new Response("Too large",{status:413});
-  const limit=await quota(env);
+  const limit=await quota(env,MCP_QUOTA_KEY);
   if(limit)return limit;
   const reader=request.body?.getReader();
   if(!reader)return new Response("Body required",{status:400});
