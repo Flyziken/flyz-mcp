@@ -38,7 +38,7 @@ async function visit(request,url,env){
 
 export default {async fetch(request,env){
   const url=new URL(request.url);
-  if(url.pathname==="/health"&&request.method==="GET")return Response.json({status:"ok",version:"0.1.2"});
+  if(url.pathname==="/health"&&request.method==="GET")return Response.json({status:"ok",version:"0.1.3"});
   if(url.pathname.startsWith("/go/"))return visit(request,url,env);
   if(url.pathname!=="/mcp")return new Response("Not found",{status:404});
   if(request.headers.has("Origin"))return new Response("Browser origins not supported",{status:403});
@@ -65,6 +65,12 @@ export default {async fetch(request,env){
     }
     parsed=JSON.parse(await new Blob(chunks).text());
   }catch{return new Response("Invalid JSON",{status:400});}
+  // Streamable HTTP carries exactly one JSON-RPC message per POST.
+  if(parsed===null || typeof parsed!=="object" || Array.isArray(parsed)){
+    return Response.json({jsonrpc:"2.0",id:null,error:{
+      code:-32600,message:"Expected one JSON-RPC message per POST"
+    }},{status:400,headers:{"Cache-Control":"no-store"}});
+  }
   const server=makeServer(env.USAGE);
   const transport=new WebStandardStreamableHTTPServerTransport({sessionIdGenerator:undefined,enableJsonResponse:true});
   await server.connect(transport);
