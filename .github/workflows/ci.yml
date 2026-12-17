@@ -19,6 +19,11 @@ jobs:
       - run: npm test
       - run: npm run test:integration
       - run: npm run check
+      - name: Check generated docs and worked example
+        run: |
+          node docs-worker/generate.mjs
+          git diff --exit-code -- docs-worker/generated.mjs
+          node --test docs-worker/worker.test.mjs docs-worker/guide-copy.test.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
