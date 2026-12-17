@@ -12,7 +12,7 @@ test('GET returns exactly the reviewed preview artifact and its own content hash
  assert.equal(r.headers.get('x-content-type-options'),'nosniff');
  assert.equal(r.headers.get('x-robots-tag'),null);assert.doesNotMatch(html,/noindex/);
  assert.equal(html,readFileSync(new URL('./preview.html',import.meta.url),'utf8'));
- assert.equal(createHash('sha256').update(html).digest('hex'),'9c53dc15865b8e5ff4854081893389007e91094af4e5263925fd4688a4f66f7c');
+ assert.equal(createHash('sha256').update(html).digest('hex'),'8906b765cca3bb8aebb1375a45a946af57d22ec597e459802b36ce3893f03cd1');
  for(const tag of ['script','style']){
   const s=html.match(new RegExp('<'+tag+'(?: [^>]*)?>([\\s\\S]*?)</'+tag+'>'))[1];
   const h=createHash('sha256').update(s).digest('base64');

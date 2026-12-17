@@ -37,7 +37,30 @@
       [hidden]{display:none!important}
       @media(max-width:850px){.hero,.piece{grid-template-columns:1fr}.hero h1{font-size:clamp(3.4rem,13vw,5.4rem)}.frames{font-size:clamp(2.55rem,11vw,5rem)}.console{padding:1.25rem}.intro{font-size:1.18rem}}
       @media(max-width:460px){header{gap:.2rem}.identity{width:100%}nav{gap:1.2rem}.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}button{padding:.3rem .1rem;font-size:.88rem}.bar{padding:.65rem 1rem;font-size:.83rem;gap:.3rem}.console{padding:1rem}pre{font-size:.81rem;padding:.7rem}}
-    </style></head><body><a class="skip" href="#main">Skip to content</a><header><div class="identity"><a class="logo" href="/">Flyz</a><span>MCP</span></div><nav aria-label="On this page"><a href="#tools">Tools</a><a href="#setup">Setup</a><a href="#privacy">Privacy</a></nav></header><main id="main" tabindex="-1"><section class="hero shell" aria-labelledby="headline"><div><h1 id="headline">Flyz MCP</h1><p class="intro">Which frame is one hour into a drop-frame edit? Flyz MCP is a Model Context Protocol server for editing and developer tools. Start with the exact frame count.</p><p class="muted">Try the fixed example without connecting or signing in.</p></div><figure aria-labelledby="demo"><div class="bar"><strong id="demo">Local simulation</strong><span class="rate">29.97 fps · DF</span></div><div class="console"><div hidden class="controls" role="group" aria-label="Choose a timecode"><button type="button" data-index="0" aria-pressed="false">1 minute</button><button type="button" data-index="1" aria-pressed="false">10 minutes</button><button type="button" data-index="2" aria-pressed="true">1 hour</button></div><div class="screen" aria-live="polite" aria-atomic="true"><div class="tc">01:00:00;00</div><div class="result"><span class="frames">107,892</span> <span>frames</span></div><span class="note">108 skipped labels</span></div><div class="track" aria-hidden="true"><b>V1</b><div class="strip"><i class="clip"></i></div></div></div><figcaption><p id="why">Six ten-minute blocks skip 108 labels. Reading the same digits as non-drop would put the cut 108 frames later.</p><p>Drop-frame skips timecode numbers, never pictures. The first frame is numbered zero.</p><noscript><p>At 00:01:00;02 the count is 1,800. At 00:10:00;00 it is 17,982.</p></noscript></figcaption></figure></section><section class="paper" id="tools" aria-labelledby="catalogue-title"><div class="piece shell"><div><h2 id="catalogue-title">Tool catalogue</h2><p>Seven tools are available in v0.1.0. Open a row to see a sample input. Your client reports what the endpoint currently serves.</p><p>For real JSON or HAR files, run <a href="https://fixturekit.flyz.dev/">FixtureKit locally</a>. Only invented examples belong here.</p></div><div class="catalogue"><details id="timecode-to-frames"><summary>Find the edit point<code>timecode_to_frames</code></summary><p>Turn a timecode into a zero-based frame count. Use a semicolon for drop-frame labels.</p><pre><code>{
+          .worked-example{padding-block-start:0}
+      .chapter-example div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+      .chapter-example button{color:var(--ink);padding:.4rem .6rem;min-width:8.75em}
+      #chapter-prompt span{font:1rem/1.5 "Archivo","Helvetica Neue",Arial,sans-serif}
+      #copy-status:empty{margin:0} #chapter-prompt{user-select:text}
+    </style></head><body><a class="skip" href="#main">Skip to content</a><header><div class="identity"><a class="logo" href="/">Flyz</a><span>MCP</span></div><nav aria-label="On this page"><a href="#tools">Tools</a><a href="#setup">Setup</a><a href="#privacy">Privacy</a></nav></header><main id="main" tabindex="-1"><section class="hero shell" aria-labelledby="headline"><div><h1 id="headline">Flyz MCP</h1><p class="intro">Which frame is one hour into a drop-frame edit? Flyz MCP is a Model Context Protocol server for editing and developer tools. Start with the exact frame count.</p><p class="muted">Try the fixed example without connecting or signing in.</p></div><figure aria-labelledby="demo"><div class="bar"><strong id="demo">Local simulation</strong><span class="rate">29.97 fps · DF</span></div><div class="console"><div hidden class="controls" role="group" aria-label="Choose a timecode"><button type="button" data-index="0" aria-pressed="false">1 minute</button><button type="button" data-index="1" aria-pressed="false">10 minutes</button><button type="button" data-index="2" aria-pressed="true">1 hour</button></div><div class="screen" aria-live="polite" aria-atomic="true"><div class="tc">01:00:00;00</div><div class="result"><span class="frames">107,892</span> <span>frames</span></div><span class="note">108 skipped labels</span></div><div class="track" aria-hidden="true"><b>V1</b><div class="strip"><i class="clip"></i></div></div></div><figcaption><p id="why">Six ten-minute blocks skip 108 labels. Reading the same digits as non-drop would put the cut 108 frames later.</p><p>Drop-frame skips timecode numbers, never pictures. The first frame is numbered zero.</p><noscript><p>At 00:01:00;02 the count is 1,800. At 00:10:00;00 it is 17,982.</p></noscript></figcaption></figure></section><section class="worked-example piece shell" aria-labelledby="one-frame-short">
+  <div><h2 id="one-frame-short">One frame short</h2></div>
+<div class="chapter-example">
+  <div><h3>Try this prompt</h3><button type="button" id="copy-chapters" hidden>Copy prompt</button></div>
+  <p id="copy-status" role="status" aria-atomic="true"></p>
+  <pre id="chapter-prompt"><span>Check these YouTube chapters with Flyz MCP. At 24 fps, 00:01:39:23 is the duration from zero, not the last frame label. Don’t round. If the only issue is a final chapter under 10 seconds, remove its marker. Keep all footage and other markers. Recheck before returning a seconds/title CSV. Stop on any other error.</span>
+
+<code lang="tr">00:00 Ham kayıt
+00:18 Sessizliği kes
+00:54 Önce, sonra
+01:30 Kapanış</code></pre>
+  <p>At 01:30, just <strong>239 of 2,399 frames</strong> remain. You need 240 for ten seconds. Without the last marker, all three chapters pass the timing check.</p>
+  <pre><code>seconds,title
+<span lang="tr">0,&quot;Ham kayıt&quot;
+18,&quot;Sessizliği kes&quot;
+54,&quot;Önce, sonra&quot;</span></code></pre>
+</div>
+</section>
+<section class="paper" id="tools" aria-labelledby="catalogue-title"><div class="piece shell"><div><h2 id="catalogue-title">Tool catalogue</h2><p>Flyz MCP provides seven tools. Open a row to see a sample input. Your client reports what the endpoint currently serves.</p><p>For real JSON or HAR files, run <a href="https://fixturekit.flyz.dev/">FixtureKit locally</a>. Only invented examples belong here.</p></div><div class="catalogue"><details id="timecode-to-frames"><summary>Find the edit point<code>timecode_to_frames</code></summary><p>Turn a timecode into a zero-based frame count. Use a semicolon for drop-frame labels.</p><pre><code>{
   &quot;timecode&quot;: &quot;01:00:00;00&quot;,
   &quot;rate&quot;: &quot;29.97&quot;,
   &quot;dropFrame&quot;: true
@@ -78,4 +101,28 @@ claude mcp get flyz</code></pre><p><a href="https://code.claude.com/docs/en/mcp"
         });
       }
       controls.hidden = false;
+
+      const copy = document.getElementById('copy-chapters');
+      const prompt = document.getElementById('chapter-prompt');
+      const status = document.getElementById('copy-status');
+      if (copy && prompt && status) {
+        copy.hidden = false;
+        copy.addEventListener('click', async () => {
+          status.textContent = '';
+          try {
+            if (typeof navigator.clipboard?.writeText !== 'function') throw new Error('Clipboard unavailable');
+            await navigator.clipboard.writeText(prompt.textContent);
+            status.textContent = 'Prompt copied.';
+          } catch {
+            const selection = window.getSelection?.();
+            if (selection) {
+              selection.selectAllChildren(prompt);
+              status.textContent = 'Prompt selected. Use your browser’s Copy command.';
+            } else {
+              status.textContent = 'Select the prompt text above and copy it manually.';
+            }
+          }
+        });
+      }
+
     })();</script></body></html>
